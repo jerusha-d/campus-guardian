@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Attendance Analytics</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #2B2B2B;
+            color: #FFFFFF;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #1D1D1D;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #FFFFFF;
+        }
+        .search-form {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            width: 250px;
+            padding: 10px;
+            border: 1px solid #4a90e2;
+            border-radius: 4px 0 0 4px;
+            background-color: #2B2B2B;
+            color: #FFFFFF;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #4a90e2;
+            color: #1D1D1D;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #4a90e2;
+        }
+        .calendar {
+            display: none;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            max-width: 500px;
+            margin: 20px auto;
+        }
+        .day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid #4a90e2;
+            font-size: 14px;
+            position: relative;
+            color: #FFFFFF;
+        }
+        .day-number {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            font-size: 12px;
+        }
+        .present {
+            background-color: #4a90e2;
+            color: #1D1D1D;
+        }
+        .absent {
+            background-color: #2B2B2B;
+            border-color: #FF4136;
+        }
+        .present::after {
+            content: '\2714';
+            color: #1D1D1D;
+            font-size: 24px;
+        }
+        .absent::after {
+            content: '\2716';
+            color: #FF4136;
+            font-size: 24px;
+        }
+        .sunday {
+            background-color: #1D1D1D;
+            border-color: #2B2B2B;
+        }
+        .sunday::after {
+            content: none;
+        }
+        .empty-day {
+            background-color: #2B2B2B;
+            border: none;
+        }
+        .future-day {
+            background-color: #4D4D4D;
+            border-color: #4D4D4D;
+        }
+        .future-day::after {
+            content: none;
+        }
+        .weekday {
+            text-align: center;
+            font-weight: bold;
+            padding: 5px 0;
+            background-color: #2B2B2B;
+        }
+        .back-button {
+            display: block;
+            width: 200px;
+            margin: 20px auto;
+            padding: 10px;
+            background-color: #4a90e2;
+            color: #1D1D1D;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+        .back-button:hover {
+            background-color: #4a90e2;
+        }
+        #error-message {
+            color: #b80428;
+            text-align: center;
+            margin-top: 10px;
+        }
+        #loading-bar {
+            display: none;
+            width: 100%;
+            height: 6px;
+            background-color: #2B2B2B;
+            margin-top: 20px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        #loading-bar-fill {
+            height: 100%;
+            width: 0;
+            background-color: #4a90e2;
+            transition: width 3s ease-in-out;
+            border-radius: 3px;
+        }
+        #loading-message {
+            text-align: center;
+            margin-top: 10px;
+            font-style: italic;
+            color: #FFFFFF;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>View Attendance Analytics</h1>
+        <form class="search-form" id="search-form">
+            <input type="text" id="student-email" name="student_email" placeholder="Enter student email" required pattern="\d{8}@dut4life\.ac\.za" title="Please enter 8 digits followed by @dut4life.ac.za">
+            <button type="submit">Search</button>
+        </form>
+        <div id="error-message"></div>
+        <div id="loading-bar">
+            <div id="loading-bar-fill"></div>
+        </div>
+        <div id="loading-message"></div>
+        <div class="calendar" id="attendance-calendar"></div>
+        <a href="{{ url_for('admin_dashboard') }}" class="back-button">Back to Dashboard</a>
+    </div>
+
+    <script>
+        const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const currentDate = new Date();
+        const currentMonth = currentDate.getMonth();
+        const currentYear = currentDate.getFullYear();
+        const currentDay = currentDate.getDate();
+
+        function getDaysInMonth(month, year) {
+            return new Date(year, month + 1, 0).getDate();
+        }
+
+        function createCalendar(attendanceData) {
+            const calendar = document.getElementById('attendance-calendar');
+            calendar.innerHTML = '';
+
+            weekdays.forEach(day => {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'weekday';
+                dayElement.textContent = day;
+                calendar.appendChild(dayElement);
+            });
+
+            const daysInMonth = getDaysInMonth(currentMonth, currentYear);
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+
+            for (let i = 0; i < firstDay; i++) {
+                const emptyDay = document.createElement('div');
+                emptyDay.className = 'day empty-day';
+                calendar.appendChild(emptyDay);
+            }
+
+            for (let i = 1; i <= daysInMonth; i++) {
+                const day = document.createElement('div');
+                const dayOfWeek = (firstDay + i - 1) % 7;
+                if (dayOfWeek === 0) {
+                    day.className = 'day sunday';
+                } else if (i > currentDay) {
+                    day.className = 'day future-day';
+                } else {
+                    day.className = 'day ' + (attendanceData[i-1] ? 'present' : 'absent');
+                }
+                const dayNumber = document.createElement('span');
+                dayNumber.className = 'day-number';
+                dayNumber.textContent = i;
+                day.appendChild(dayNumber);
+                calendar.appendChild(day);
+            }
+
+            calendar.style.display = 'grid';
+        }
+
+        document.getElementById('search-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const studentEmail = document.getElementById('student-email').value;
+            if (!/^\d{8}@dut4life\.ac\.za$/.test(studentEmail)) {
+                document.getElementById('error-message').textContent = 'Invalid student email. Please enter 8 digits followed by @dut4life.ac.za';
+                return;
+            }
+            document.getElementById('error-message').textContent = '';
+            document.getElementById('attendance-calendar').style.display = 'none';
+            document.getElementById('loading-bar').style.display = 'block';
+            document.getElementById('loading-message').textContent = 'Generating Attendance Report';
+
+            document.getElementById('loading-bar-fill').style.width = '0';
+            setTimeout(() => {
+                document.getElementById('loading-bar-fill').style.width = '100%';
+            }, 50);
+
+            setTimeout(() => {
+                fetch('/view_attendance_analytics', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: 'student_email=' + encodeURIComponent(studentEmail)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('loading-bar').style.display = 'none';
+                    document.getElementById('loading-message').textContent = '';
+                    if (data.error) {
+                        document.getElementById('error-message').textContent = data.error;
+                    } else {
+                        createCalendar(data.attendance_data);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('error-message').textContent = 'An error occurred. Please try again.';
+                    document.getElementById('loading-bar').style.display = 'none';
+                    document.getElementById('loading-message').textContent = '';
+                });
+            }, 3000);
+        });
+    </script>
+</body>
+</html>

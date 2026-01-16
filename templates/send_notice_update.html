@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notice Board Admin</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #292d2d;
+            --background-color: #1D1D1D;
+            --text-color: #FFFFFF;
+            --border-color: #4A4A4A;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--background-color);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+        }
+
+        .notice-form {
+            background-color: var(--secondary-color);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: var(--background-color);
+            color: var(--text-color);
+        }
+
+        textarea {
+            height: 100px;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn:hover {
+            background-color: #3a7bc2;
+        }
+
+        .notice-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .notice-tile {
+            background-color: var(--secondary-color);
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgb(41, 45, 45);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .notice-tile h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .notice-tile p {
+            margin-bottom: 15px;
+            flex-grow: 1;
+            overflow-wrap: break-word;
+        }
+
+        .notice-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .notice-actions form {
+            display: inline;
+        }
+
+        .back-to-dashboard {
+            text-align: center;
+            background-color: var(--secondary-color);
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Notice Board Admin</h1>
+
+        <div class="notice-form">
+            <h2>Add New Notice</h2>
+            <form action="{{ url_for('send_notice_update') }}" method="post">
+                <input type="hidden" name="action" value="add">
+                <div class="form-group">
+                    <label for="title">Title:</label>
+                    <input type="text" id="title" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label for="content">Content:</label>
+                    <textarea id="content" name="content" required></textarea>
+                </div>
+                <button type="submit" class="btn">Add Notice</button>
+            </form>
+        </div>
+
+        <div class="notice-grid">
+            {% for notice in notices %}
+                <div class="notice-tile">
+                    <h3>{{ notice['Title'] }}</h3>
+                    <p>{{ notice['Notice'] }}</p>
+                    <div class="notice-actions">
+                        <form action="{{ url_for('send_notice_update') }}" method="post">
+                            <input type="hidden" name="action" value="edit">
+                            <input type="hidden" name="notice_id" value="{{ notice['id'] }}">
+                            <input type="hidden" name="title" value="{{ notice['Title'] }}">
+                            <input type="hidden" name="content" value="{{ notice['Notice'] }}">
+                            <button type="submit" class="btn">Edit</button>
+                        </form>
+                        <form action="{{ url_for('delete_notice', notice_id=notice['id']) }}" method="post">
+                            <button type="submit" class="btn" onclick="return confirm('Are you sure you want to delete this notice?');">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="back-to-dashboard">
+            <a href="{{ url_for('admin_dashboard') }}" class="btn">Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>

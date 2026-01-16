@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Guardian Bus Schedules</title>
+    <style>
+        :root {
+            --background-color: #2B2B2B;
+            --text-color: #FFFFFF;
+            --container-color: #1D1D1D;
+            --accent-color: #4a90e2;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--background-color);
+            color: var(--text-color);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: var(--container-color);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+        }
+
+        h1 {
+            color: var(--accent-color);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .search-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-form select, .search-form input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--accent-color);
+            border-radius: 4px;
+            background-color: var(--container-color);
+            color: var(--text-color);
+        }
+
+        .search-form button, .clear-button, .back-button {
+            padding: 10px 20px;
+            background-color: var(--accent-color);
+            color: var(--text-color);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .search-form button:hover, .clear-button:hover, .back-button:hover {
+            background-color: #4a90e2;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background-color: var(--container-color);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #444;
+        }
+
+        th {
+            background-color: var(--background-color);
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        tr:hover {
+            background-color: #333;
+        }
+
+        .button-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .no-results {
+            text-align: center;
+            font-size: 18px;
+            margin-top: 20px;
+            color: var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Campus Guardian Bus Schedules</h1>
+    <form class="search-form" method="get">
+        <select name="day">
+            <option value="">Select Day</option>
+            {% for day in days %}
+                <option value="{{ day.Days }}"
+                        {% if day.Days == selected_day %}selected{% endif %}>{{ day.Days }}</option>
+            {% endfor %}
+        </select>
+        <select name="time">
+            <option value="">Select Time</option>
+            {% for time in times %}
+                <option value="{{ time.Time }}"
+                        {% if time.Time == selected_time %}selected{% endif %}>{{ time.Time }}</option>
+            {% endfor %}
+        </select>
+        <select name="from">
+            <option value="">Select From</option>
+            {% for from_loc in from_locations %}
+                <option value="{{ from_loc.From }}"
+                        {% if from_loc.From == selected_from %}selected{% endif %}>{{ from_loc.From }}</option>
+            {% endfor %}
+        </select>
+        <select name="to">
+            <option value="">Select To</option>
+            {% for to_loc in to_locations %}
+                <option value="{{ to_loc.To }}"
+                        {% if to_loc.To == selected_to %}selected{% endif %}>{{ to_loc.To }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Search</button>
+        <a href="{{ url_for('clear_students') }}" class="clear-button">Clear</a>
+    </form>
+    {% if schedules %}
+        <table>
+            <thead>
+            <tr>
+                <th>Bus ID</th>
+                <th>Days</th>
+                <th>Time</th>
+                <th>Number of Buses</th>
+                <th>From</th>
+                <th>To</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for schedule in schedules %}
+                <tr>
+                    <td>{{ schedule['Bus_ID'] }}</td>
+                    <td>{{ schedule['Days'] }}</td>
+                    <td>{{ schedule['Time'] }}</td>
+                    <td>{{ schedule['No_Of_Buses'] }}</td>
+                    <td>{{ schedule['From'] }}</td>
+                    <td>{{ schedule['To'] }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% elif is_filtered %}
+        <p class="no-results">No Bus Schedules found for the given filters.</p>
+    {% else %}
+        <p class="no-results">No Bus Schedules available.</p>
+    {% endif %}
+    <div class="button-container">
+        <a href="{{ url_for('student_dashboard') }}" class="back-button">Back to Dashboard</a>
+    </div>
+</div>
+</body>
+</html>

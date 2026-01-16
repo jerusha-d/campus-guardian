@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Access Logs</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #2B2B2B;
+            color: #FFFFFF;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #1D1D1D;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #4a90e2;
+            text-align: center;
+        }
+
+        form {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"], select {
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #4a90e2;
+            border-radius: 5px;
+            background-color: #2B2B2B;
+            color: #FFFFFF;
+            margin-right: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #4a90e2;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #3a7bc2;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #4a90e2;
+        }
+
+        th {
+            background-color: #4a90e2;
+            color: #FFFFFF;
+        }
+
+        .back-button {
+            display: block;
+            width: 200px;
+            margin: 20px auto;
+            padding: 10px;
+            text-align: center;
+            background-color: #4a90e2;
+            color: #FFFFFF;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .back-button:hover {
+            background-color: #3a7bc2;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>View Access Logs</h1>
+    <form method="POST">
+        <input type="text" name="student_email" placeholder="Student Email" required value="{{ student_email }}">
+        <select name="filter_option">
+            <option value="all" {% if filter_option == 'all' %}selected{% endif %}>All Time</option>
+            <option value="week" {% if filter_option == 'week' %}selected{% endif %}>Last Week</option>
+            <option value="month" {% if filter_option == 'month' %}selected{% endif %}>Last Month</option>
+        </select>
+        <button type="submit">Search</button>
+    </form>
+
+    {% if logs %}
+        <table>
+            <thead>
+            <tr>
+                <th>Student Email</th>
+                <th>In-Time</th>
+                <th>Out-Time</th>
+                <th>Date</th>
+                <th>Campus Name</th>
+                <th>Gate Number</th>
+                <th>Gate ID</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for log in logs %}
+                <tr>
+                    <td>{{ log['student_email'] }}</td>
+                    <td>{{ log['in_time'] }}</td>
+                    <td>{{ log['out_time'] }}</td>
+                    <td>{{ log['date'] }}</td>
+                    <td>{{ log['campus_name'] }}</td>
+                    <td>{{ log['gate_number'] }}</td>
+                    <td>{{ log['gate_id'] }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% elif request.method == 'POST' %}
+        <p>No records found for the given email address.</p>
+    {% endif %}
+
+    <a href="{{ url_for('student_dashboard') }}" class="back-button">Back to Dashboard</a>
+</div>
+</body>
+</html>

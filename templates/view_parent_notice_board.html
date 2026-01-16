@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Guardian Parent Notice Board</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #2B2B2B;
+            --background-color: #1D1D1D;
+            --text-color: #FFFFFF;
+            --border-color: #4A4A4A;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--background-color);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: var(--secondary-color);
+            color: var(--primary-color);
+            text-align: center;
+            padding: 1rem;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        main {
+            padding: 2rem;
+            flex-grow: 1;
+        }
+
+        .notice-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .notice-card {
+            background-color: var(--secondary-color);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .notice-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .notice-card h2 {
+            margin-top: 0;
+            color: var(--primary-color);
+        }
+
+        .more-info-btn {
+            background-color: var(--primary-color);
+            color: var(--background-color);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .more-info-btn:hover {
+            background-color: #4a90e2;
+        }
+
+        .notice-content {
+            margin-top: 1rem;
+            display: none;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .back-to-dashboard {
+            display: block;
+            width: 200px;
+            margin: 0 auto;
+            padding: 0.75rem;
+            background-color: var(--primary-color);
+            color: var(--background-color);
+            text-align: center;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+
+        .back-to-dashboard:hover {
+            background-color: #4a90e2;
+        }
+
+        footer {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            text-align: center;
+            padding: 1rem;
+            margin-top: auto;
+        }
+
+        @media (max-width: 600px) {
+            .notice-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Campus Guardian Parent Notice Board</h1>
+    </header>
+    <main>
+        <div class="notice-grid">
+            {% for notice in notices %}
+            <div class="notice-card">
+                <h2>{{ notice['Title'] }}</h2>
+                <button class="more-info-btn" data-title="{{ notice['Title'] }}">More Information</button>
+                <div class="notice-content" id="notice-{{ notice['Title'] }}"></div>
+            </div>
+            {% endfor %}
+        </div>
+        <a href="{{ url_for('parent_dashboard') }}" class="back-to-dashboard">Back to Dashboard</a>
+    </main>
+    <footer>
+        <p>&copy; 2023 Campus Guardian. All rights reserved.</p>
+    </footer>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let currentlyOpenNotice = null;
+
+            const moreInfoButtons = document.querySelectorAll('.more-info-btn');
+
+            moreInfoButtons.forEach(button => {
+                button.addEventListener('click', async () => {
+                    const noticeTitle = button.getAttribute('data-title');
+                    const contentDiv = document.getElementById(`notice-${noticeTitle}`);
+
+                    // Close any currently open notice if it's not the one being clicked
+                    if (currentlyOpenNotice && currentlyOpenNotice !== contentDiv) {
+                        currentlyOpenNotice.style.display = 'none';
+                        document.querySelector(`button[data-title="${currentlyOpenNotice.getAttribute('id').replace('notice-', '')}"]`).textContent = 'More Information';
+                    }
+
+                    // Toggle the clicked notice
+                    if (contentDiv.style.display === 'none' || contentDiv.style.display === '') {
+                        try {
+                            const response = await fetch(`/parent_notice/${encodeURIComponent(noticeTitle)}`);
+                            const data = await response.json();
+
+                            if (response.ok) {
+                                contentDiv.textContent = data.content;
+                                contentDiv.style.display = 'block';
+                                button.textContent = 'Hide Information';
+                                currentlyOpenNotice = contentDiv; // Track the currently open notice
+                            } else {
+                                contentDiv.textContent = 'Error loading notice content.';
+                                contentDiv.style.display = 'block';
+                            }
+                        } catch (error) {
+                            console.error('Error:', error);
+                            contentDiv.textContent = 'Error loading notice content.';
+                            contentDiv.style.display = 'block';
+                        }
+                    } else {
+                        contentDiv.style.display = 'none';
+                        button.textContent = 'More Information';
+                        currentlyOpenNotice = null;
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

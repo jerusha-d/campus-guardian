@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusGuardian System</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --background-color: #3a3a3a;
+            --tile-background: #292d2d;
+            --text-color: #ffffff;
+            --input-background: #444444;
+            --input-border: #555555;
+            --input-focus: #4a90e2;
+            --button-hover: #357ae8;
+            --success-color: #4ecdc4;
+            --error-color: #ff6b6b;
+            --warning-color: #ffd700;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 2rem;
+            background-color: var(--tile-background);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-color);
+            font-size: 0.9rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--input-border);
+            border-radius: 4px;
+            font-size: 1rem;
+            background-color: var(--input-background);
+            color: var(--text-color);
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 1rem;
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            border: none;
+            border-radius: 4px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background-color: var(--button-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        button:disabled {
+            background-color: var(--input-border);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .readonly-input {
+            background-color: var(--input-background);
+            color: #aaaaaa;
+            cursor: not-allowed;
+        }
+
+        small {
+            display: block;
+            margin-top: 0.25rem;
+            color: var(--primary-color);
+        }
+
+        .alert {
+            padding: 0.75rem 1.25rem;
+            margin-bottom: 1rem;
+            border: 1px solid transparent;
+            border-radius: 4px;
+        }
+
+        .alert-success {
+            background-color: var(--success-color);
+            color: var(--tile-background);
+        }
+
+        .alert-error {
+            background-color: var(--error-color);
+            color: var(--tile-background);
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            text-decoration: none;
+            border-radius: 4px;
+            margin-top: 1rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .back-button:hover {
+            background-color: var(--button-hover);
+        }
+
+        .input-valid {
+            border-color: var(--success-color) !important;
+        }
+
+        .input-invalid {
+            border-color: var(--error-color) !important;
+        }
+
+        .validation-icon {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        #bus_details {
+            background-color: var(--tile-background);
+            padding: 1rem;
+            border-radius: 4px;
+            margin-top: 1rem;
+            border: 1px solid var(--input-border);
+        }
+
+        .back-to-dashboard {
+            display: block;
+            width: 200px;
+            margin: 20px auto;
+            padding: 10px;
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            text-align: center;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+
+        .back-to-dashboard:hover {
+            background-color: var(--button-hover);
+        }
+
+        .popup {
+            display: none;
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background-color: var(--tile-background);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+
+        .popup h2 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .popup button {
+            margin-top: 15px;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 1.5rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            input, select, button {
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            button, .back-button {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="logInForm" class="container">
+    <h1>Log In Time</h1>
+    <form id="logInTimeForm" method="POST">
+        <div class="form-group">
+            <label for="student_email_in">Student Email:</label>
+            <input type="text" id="student_email_in" name="student_email" pattern="\d{8}@dut4life\.ac\.za" required
+                   placeholder="e.g., 12345678@dut4life.ac.za">
+            <small>Format: 12345678@dut4life.ac.za</small>
+        </div>
+
+        <div class="form-group">
+            <label for="campus">Campus:</label>
+            <select id="campus" name="campus" required>
+                <option value="">Select Campus</option>
+                <option value="Steve Biko">Steve Biko</option>
+                <option value="Ritson">Ritson</option>
+                <option value="ML Sultan">ML Sultan</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="gate_number">Gate Number:</label>
+            <select id="gate_number" name="gate_number" required>
+                <option value="">Select Gate Number</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="gate_id">Gate ID:</label>
+            <input type="text" id="gate_id" name="gate_id" readonly class="readonly-input">
+        </div>
+
+        <div class="form-group">
+            <label for="date_in">Date:</label>
+            <input type="text" id="date_in" name="date" value="{{ current_date }}" readonly class="readonly-input">
+        </div>
+
+        <div class="form-group">
+            <label for="in_time">Entry Time:</label>
+            <input type="text" id="in_time" name="in_time" value="{{ current_time }}" readonly class="readonly-input">
+        </div>
+
+        <div class="form-group">
+            <label for="mode_of_transport">Mode of Transport:</label>
+            <select id="mode_of_transport" name="mode_of_transport" required>
+                <option value="">Select Mode of Transport</option>
+                <option value="Bus">Bus</option>
+                <option value="Private">Private</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+
+        <div id="bus_details" style="display: none;">
+            <div class="form-group">
+                <label for="bus_id">Bus ID:</label>
+                <input type="text" id="bus_id" name="bus_id" pattern="\d{6}" placeholder="6-digit Bus ID">
+            </div>
+
+            <div class="form-group">
+                <label for="from">From:</label>
+                <input type="text" id="from" name="from" placeholder="Starting destination">
+            </div>
+
+            <div class="form-group">
+                <label for="to">To:</label>
+                <input type="text" id="to" name="to" placeholder="End destination">
+            </div>
+        </div>
+
+        <button type="submit">Submit In-Time</button>
+    </form>
+</div>
+
+<a href="/student_dashboard" class="back-to-dashboard">Back to Dashboard</a>
+
+<div id="popup" class="popup">
+    <h2>Success!</h2>
+    <p>In-Time has been saved successfully.</p>
+    <button onclick="closePopup()">OK</button>
+</div>
+
+<div id="overlay" class="overlay"></div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const campusSelect = document.getElementById('campus');
+        const gateNumberSelect = document.getElementById('gate_number');
+        const gateIdInput = document.getElementById('gate_id');
+        const modeOfTransportSelect = document.getElementById('mode_of_transport');
+        const busDetailsDiv = document.getElementById('bus_details');
+
+        const gateNumbers = {
+            'Steve Biko': ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
+            'Ritson': ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
+            'ML Sultan': ['1', '2']
+        };
+
+        campusSelect.addEventListener('change', function () {
+            const selectedCampus = this.value;
+            gateNumberSelect.innerHTML = '<option value="">Select Gate Number</option>';
+            if (selectedCampus in gateNumbers) {
+                gateNumbers[selectedCampus].forEach(function (gate) {
+                    const option = document.createElement('option');
+                    option.value = gate;
+                    option.textContent = gate;
+                    gateNumberSelect.appendChild(option);
+                });
+            }
+            updateGateId();
+        });
+
+        gateNumberSelect.addEventListener('change', updateGateId);
+
+        function updateGateId() {
+            const selectedCampus = campusSelect.value;
+            const selectedGate = gateNumberSelect.value;
+            let gatePrefix = '';
+
+            if (selectedCampus === 'Steve Biko') {
+                gatePrefix = 'SB';
+            } else if (selectedCampus === 'Ritson') {
+                gatePrefix = 'RS';
+            } else if (selectedCampus === 'ML Sultan') {
+                gatePrefix = 'ML';
+            }
+
+            gateIdInput.value = selectedGate ? `${gatePrefix}${selectedGate}` : '';
+        }
+
+        modeOfTransportSelect.addEventListener('change', function () {
+            busDetailsDiv.style.display = this.value === 'Bus' ? 'block' : 'none';
+        });
+
+        const logInTimeForm = document.getElementById('logInTimeForm');
+        logInTimeForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            formData.set('in_time', `${hours}:${minutes}`);
+
+            formData.set('out_time', 'null');
+
+            fetch('/log_in_time', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showPopup();
+                    } else {
+                        alert('Error: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred. Please try again.');
+                });
+        });
+    });
+
+    function showPopup() {
+        document.getElementById('popup').style.display = 'block';
+        document.getElementById('overlay').style.display = 'block';
+    }
+
+    function closePopup() {
+        document.getElementById('popup').style.display = 'none';
+        document.getElementById('overlay').style.display = 'none';
+        window.location.href = '/log_in_time';
+    }
+</script>
+</body>
+</html>

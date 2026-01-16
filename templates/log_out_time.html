@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Out Time</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #f5a623;
+            --background-color: #f0f4f8;
+            --text-color: #333;
+            --input-background: #ffffff;
+            --input-border: #d1d5db;
+            --input-focus: #3182ce;
+            --button-hover: #357ae8;
+            --success-color: #48bb78;
+            --error-color: #f56565;
+            --warning-color: #ed8936;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--input-background);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 500px;
+            padding: 2rem;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-top: 1rem;
+            font-weight: 600;
+            color: var(--text-color);
+            font-size: 0.9rem;
+        }
+
+        input {
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            border: 1px solid var(--input-border);
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+        }
+
+        button {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background-color: var(--button-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        button:disabled {
+            background-color: var(--input-border);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .readonly-input {
+            background-color: #f3f4f6;
+            color: #6b7280;
+            cursor: not-allowed;
+        }
+
+        .status-indicator {
+            text-align: center;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .status-indicator.logged-in {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .status-indicator.not-logged-in {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 1.5rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            input, button {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Log Out Time</h1>
+        <div id="statusIndicator" class="status-indicator">
+            Checking login status...
+        </div>
+        <form id="logOutForm" method="POST">
+            <label for="student_email">Student Email:</label>
+            <input type="text" id="student_email" name="student_email" pattern="\d{8}@dut4life\.ac\.za" required placeholder="e.g., 12345678@dut4life.ac.za">
+
+            <label for="date">Date:</label>
+            <input type="text" id="date" name="date" value="{{ current_date }}" readonly class="readonly-input">
+
+            <label for="out_time">Exit Time:</label>
+            <input type="text" id="out_time" name="out_time" value="{{ current_time }}" readonly class="readonly-input">
+
+            <button type="submit" id="submitButton" disabled>Submit Out-Time</button>
+        </form>
+    </div>
+
+    <script>
+        const studentEmail = document.getElementById('student_email');
+        const statusIndicator = document.getElementById('statusIndicator');
+        const submitButton = document.getElementById('submitButton');
+
+        studentEmail.addEventListener('input', checkLoginStatus);
+
+        function checkLoginStatus() {
+            const email = studentEmail.value;
+            if (email.match(/^\d{8}@dut4life\.ac\.za$/)) {
+                // Simulating an API call to check login status
+                setTimeout(() => {
+                    const isLoggedIn = Math.random() < 0.5; // Randomly determine login status for demonstration
+                    updateStatus(isLoggedIn);
+                }, 1000);
+            } else {
+                statusIndicator.textContent = 'Please enter a valid student email.';
+                statusIndicator.className = 'status-indicator';
+                submitButton.disabled = true;
+            }
+        }
+
+        function updateStatus(isLoggedIn) {
+            if (isLoggedIn) {
+                statusIndicator.textContent = 'You are logged in for today. You can now log out.';
+                statusIndicator.className = 'status-indicator logged-in';
+                submitButton.disabled = false;
+            } else {
+                statusIndicator.textContent = 'You have not logged in today. Please log in first.';
+                statusIndicator.className = 'status-indicator not-logged-in';
+                submitButton.disabled = true;
+            }
+        }
+    </script>
+</body>
+</html>

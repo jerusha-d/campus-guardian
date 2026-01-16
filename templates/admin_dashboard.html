@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background-color: #4a90e2;
+            color: #ecf0f1;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            text-align: center;
+            font-size: 2.5em;
+        }
+
+        /* Dashboard grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        /* Tiles */
+        .tile {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .tile:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .tile h2 {
+            color: #4a90e2;
+            margin-bottom: 10px;
+            font-size: 1.5em;
+        }
+
+        .tile p {
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+
+        .tile-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            color: #3498db;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn:hover {
+            background-color: #4a90e2;
+        }
+
+        /* Log out button */
+        .log-out-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .log-out-btn {
+            background-color: #e74c3c;
+        }
+
+        .log-out-btn:hover {
+            background-color: #c0392b;
+        }
+
+        /* Popup styles */
+        .popup-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .popup {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .popup h2 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .popup-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .popup-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s ease;
+        }
+
+        .popup-btn-yes {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .popup-btn-no {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .popup-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Responsive design */
+        @media (max-width: 992px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1>Admin Dashboard</h1>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="dashboard-grid">
+            <div class="tile">
+                <div class="tile-icon">🚌</div>
+                <h2>View Bus Schedules</h2>
+                <p>Access and manage bus schedules for all routes</p>
+                <a href="/view_admin_bus_schedules" class="btn">View Schedules</a>
+            </div>
+            <div class="tile">
+                <div class="tile-icon">📢</div>
+                <h2>Manage Updates</h2>
+                <p>Communicate important information to users</p>
+                <a href="/send_notice_update" class="btn">Create Update</a>
+            </div>
+            <div class="tile">
+                <div class="tile-icon">🚨</div>
+                <h2>View Emergency Alerts</h2>
+                <p>Monitor and manage emergency situations</p>
+                <a href="/view_emergency_alerts" class="btn">View Alerts</a>
+            </div>
+            <div class="tile">
+                <div class="tile-icon">📊</div>
+                <h2>View Access Logs</h2>
+                <p>Track system access and user activities</p>
+                <a href="/view_access_logs_admin" class="btn">View Logs</a>
+            </div>
+            <div class="tile">
+                <div class="tile-icon">👥</div>
+                <h2>User Management</h2>
+                <p>Manage user accounts and permissions</p>
+                <a href="/user_management" class="btn">Manage Users</a>
+            </div>
+            <div class="tile">
+                <div class="tile-icon">📈</div>
+                <h2>Attendance Analytics</h2>
+                <p>Analyze attendance patterns and trends</p>
+                <a href="/view_attendance_analytics" class="btn">View Analytics</a>
+            </div>
+        </div>
+        <div class="log-out-container">
+            <a href="#" class="btn log-out-btn" onclick="document.getElementById('logoutPopup').style.display='flex'; return false;">Log Out</a>
+        </div>
+    </main>
+
+    <!-- Logout Confirmation Popup -->
+    <div id="logoutPopup" class="popup-container">
+        <div class="popup">
+            <h2>Confirm Logout</h2>
+            <p>Are you sure you want to log out?</p>
+            <div class="popup-buttons">
+                <a href="/login" class="popup-btn popup-btn-yes">Yes, Log Out</a>
+                <button onclick="document.getElementById('logoutPopup').style.display='none';" class="popup-btn popup-btn-no">No, Stay Logged In</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

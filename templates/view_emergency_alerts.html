@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Alerts</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #2B2B2B;
+            color: #FFFFFF;
+        }
+        h1 {
+            color: #4a90e2;
+            text-align: center;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            overflow: hidden;
+            padding: 20px;
+            background-color: #1D1D1D;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .search-container {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+        .search-container input[type="text"] {
+            padding: 10px;
+            font-size: 17px;
+            border: 2px solid #4a90e2;
+            width: 80%;
+            background: #2B2B2B;
+            color: #FFFFFF;
+            border-radius: 5px;
+        }
+        .search-container button {
+            width: 20%;
+            padding: 10px;
+            background: #4a90e2;
+            color: white;
+            font-size: 17px;
+            border: none;
+            cursor: pointer;
+            border-radius: 0 5px 5px 0;
+        }
+        .search-container button:hover {
+            background: #3a7bc2;
+        }
+        .search-container .validation-icon {
+            position: absolute;
+            right: 22%;
+            top: 50%;
+            transform: translateY(-50%);
+            display: none;
+        }
+        .error-message {
+            color: #ff4d4d;
+            margin-top: 5px;
+            display: none;
+        }
+        .filter-container {
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+        .filter-container label {
+            margin-right: 10px;
+            color: #FFFFFF;
+        }
+        .toggle-button, .button {
+            display: inline-block;
+            padding: 10px 15px;
+            background-color: #4a90e2;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .toggle-button:hover, .button:hover {
+            background-color: #3a7bc2;
+        }
+        .toggle-button.active {
+            background-color: #3a7bc2;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #4a90e2;
+        }
+        th {
+            background-color: #4a90e2;
+            color: white;
+        }
+        tr:hover {
+            background-color: #2F2F2F;
+        }
+        .back-button {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #b80428;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-right: 10px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .back-button:hover {
+            background-color: #b80428;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Emergency Alerts</h1>
+
+        <form method="POST" action="{{ url_for('view_emergency_alerts') }}" id="alertForm">
+            <div class="search-container">
+                <input type="text" placeholder="Search by student email..." name="search_email" id="searchEmail">
+                <span class="validation-icon">✓</span>
+                <button type="submit" name="search">🔍</button>
+            </div>
+            <div class="error-message" id="emailError">Invalid email format. Please use 8 digits followed by @dut4life.ac.za</div>
+
+            <div class="filter-container">
+                <label>Filter by:</label>
+                <button type="button" class="toggle-button" data-filter="student_email">Student Email</button>
+                <button type="button" class="toggle-button" data-filter="alert_type">Alert Type</button>
+                <button type="button" class="toggle-button" data-filter="send_to">Send To</button>
+                <button type="button" class="toggle-button" data-filter="date">Date</button>
+                <input type="hidden" name="filter" id="filterValue">
+                <button type="submit" name="filter" class="button">Apply Filter</button>
+                <button type="submit" action="{{ url_for('view_emergency_alerts') }}" name="clear" class="button">Clear Filter</button>
+            </div>
+        </form>
+
+        <a href="{{ url_for('admin_dashboard') }}" class="back-button">Back to Dashboard</a>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Student Email</th>
+                    <th>Alert Type</th>
+                    <th>Recipient</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for alert in alerts %}
+                <tr>
+                    <td>{{ alert['student_email'] }}</td>
+                    <td>{{ alert['alert_type'] }}</td>
+                    <td>{{ alert['send_to'] }}</td>
+                    <td>{{ alert['date'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchEmail = document.getElementById('searchEmail');
+            const emailError = document.getElementById('emailError');
+            const validationIcon = document.querySelector('.validation-icon');
+            const toggleButtons = document.querySelectorAll('.toggle-button');
+            const filterValue = document.getElementById('filterValue');
+
+            searchEmail.addEventListener('blur', validateEmail);
+            searchEmail.addEventListener('input', validateEmail);
+
+            function validateEmail() {
+                const email = searchEmail.value;
+                const emailRegex = /^\d{8}@dut4life\.ac\.za$/;
+
+                if (emailRegex.test(email)) {
+                    searchEmail.style.borderColor = '#4a90e2';
+                    validationIcon.style.display = 'block';
+                    validationIcon.textContent = '✓';
+                    validationIcon.style.color = '#4a90e2';
+                    emailError.style.display = 'none';
+                } else {
+                    searchEmail.style.borderColor = '#ff4d4d';
+                    validationIcon.style.display = 'block';
+                    validationIcon.textContent = '✗';
+                    validationIcon.style.color = '#ff4d4d';
+                    emailError.style.display = 'block';
+                }
+            }
+
+            toggleButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    toggleButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    filterValue.value = this.dataset.filter;
+                });
+            });
+        });
+    </script>
+</body>
+</html>

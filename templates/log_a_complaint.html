@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log a Complaint</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --background-color: #2B2B2B;
+            --container-color: #1D1D1D;
+            --text-color: #FFFFFF;
+            --input-background: #2B2B2B;
+            --input-border: #4a90e2;
+            --input-focus: #4a90e2;
+            --button-hover: #4a90e2;
+            --error-color: #e74c3c;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-color);
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background-color: var(--background-color);
+        }
+        .container {
+            background-color: var(--container-color);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 450px;
+            padding: 2.5rem;
+        }
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 2.25rem;
+            font-weight: 700;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-color);
+            font-size: 0.95rem;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--input-border);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background-color: var(--input-background);
+            color: var(--text-color);
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(10, 150, 225, 0.5);
+        }
+        textarea {
+            height: 150px;
+            resize: vertical;
+        }
+        .submit-btn {
+            margin-top: 1.5rem;
+            padding: 0.75rem;
+            background-color: var(--primary-color);
+            color: var(--container-color);
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .submit-btn:hover {
+            background-color: var(--button-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .flash-message {
+            text-align: center;
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        .flash-message.success {
+            background-color: var(--primary-color);
+            color: var(--container-color);
+        }
+        .flash-message.error {
+            background-color: var(--error-color);
+            color: var(--text-color);
+        }
+        .radio-group {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            background-color: var(--input-background);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .radio-label {
+            flex: 1;
+            text-align: center;
+            padding: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: var(--text-color);
+            position: relative;
+            border: 2px solid transparent;
+            border-radius: 8px;
+        }
+        .radio-label input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .radio-label span {
+            position: relative;
+            z-index: 2;
+        }
+        .radio-label:hover {
+            background-color: rgba(10, 150, 225, 0.29);
+        }
+        .radio-label input[type="radio"]:checked + span {
+            color: var(--primary-color);
+        }
+        .radio-label input[type="radio"]:checked {
+            border-color: var(--primary-color);
+        }
+        .radio-label input[type="radio"]:checked + span::before {
+            content: '';
+            position: absolute;
+            top: -0.75rem;
+            left: -0.75rem;
+            right: -0.75rem;
+            bottom: -0.75rem;
+            border: 2px solid var(--primary-color);
+            border-radius: 8px;
+            z-index: -1;
+        }
+        .error-message {
+            color: var(--error-color);
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+        input.valid {
+            border-color: var(--primary-color);
+        }
+        input.invalid {
+            border-color: var(--error-color);
+        }
+        .validation-icon {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: none;
+        }
+        .validation-icon.valid {
+            color: var(--primary-color);
+        }
+        .validation-icon.invalid {
+            color: var(--error-color);
+        }
+        @media (max-width: 480px) {
+            .container {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+            input, textarea, .submit-btn {
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Log a Complaint</h1>
+
+        <form action="{{ url_for('log_a_complaint') }}" method="post">
+            <div class="radio-group">
+                <label class="radio-label">
+                    <input type="radio" name="user_type" value="student" checked>
+                    <span>Student</span>
+                </label>
+                <label class="radio-label">
+                    <input type="radio" name="user_type" value="parent">
+                    <span>Parent</span>
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address:</label>
+                <input type="email" id="email" name="email" required>
+                <span class="validation-icon valid"><i class="fas fa-check"></i></span>
+                <span class="validation-icon invalid"><i class="fas fa-times"></i></span>
+                <p class="error-message"></p>
+            </div>
+
+            <div class="form-group">
+                <label for="complaint">Complaint:</label>
+                <textarea id="complaint" name="complaint" required></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">Submit Complaint</button>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const userTypeRadios = document.querySelectorAll('input[name="user_type"]');
+            const emailLabel = document.querySelector('label[for="email"]');
+            const emailInput = document.getElementById('email');
+            const errorMessage = document.querySelector('.error-message');
+            const validIcon = document.querySelector('.validation-icon.valid');
+            const invalidIcon = document.querySelector('.validation-icon.invalid');
+
+            function validateEmail(email, isStudent) {
+                if (isStudent) {
+                    return /^\d{8}@dut4life\.ac\.za$/.test(email);
+                } else {
+                    return /^[a-zA-Z0-9.]+@gmail\.com$/.test(email);
+                }
+            }
+
+            function updateValidation(isValid) {
+                if (isValid) {
+                    emailInput.classList.remove('invalid');
+                    emailInput.classList.add('valid');
+                    errorMessage.style.display = 'none';
+                    validIcon.style.display = 'inline';
+                    invalidIcon.style.display = 'none';
+                } else {
+                    emailInput.classList.remove('valid');
+                    emailInput.classList.add('invalid');
+                    errorMessage.style.display = 'block';
+                    validIcon.style.display = 'none';
+                    invalidIcon.style.display = 'inline';
+                }
+            }
+
+            function validateAndUpdateUI() {
+                const isStudent = document.querySelector('input[name="user_type"]:checked').value === 'student';
+                const email = emailInput.value;
+                const isValid = validateEmail(email, isStudent);
+
+                updateValidation(isValid);
+
+                if (!isValid) {
+                    if (isStudent) {
+                        errorMessage.textContent = 'Invalid email format. Must be 8 numerical digits followed by @dut4life.ac.za';
+                    } else {
+                        errorMessage.textContent = 'Invalid email format. Must contain only letters, numbers, and a single "." before @gmail.com';
+                    }
+                }
+            }
+
+            userTypeRadios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    emailLabel.textContent = this.value === 'student' ? 'Student Email Address:' : 'Email Address:';
+                    validateAndUpdateUI();
+                });
+            });
+
+            emailInput.addEventListener('input', validateAndUpdateUI);
+            emailInput.addEventListener('blur', validateAndUpdateUI);
+        });
+    </script>
+</body>
+</html>

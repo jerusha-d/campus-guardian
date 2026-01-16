@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusGuardian Send Emergency Alert</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --background-color: #3a3a3a;
+            --tile-background: #292d2d;
+            --text-color: #ffffff;
+            --error-color: #ff6b6b;
+            --success-color: #4ecdc4;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--background-color);
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: var(--tile-background);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        input[type="email"],
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 0.75rem;
+            font-size: 1rem;
+            background-color: var(--background-color);
+            border: 1px solid var(--primary-color);
+            border-radius: 4px;
+            color: var(--text-color);
+            box-sizing: border-box;
+        }
+
+        input[type="email"]:focus,
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.5);
+        }
+
+        small {
+            display: block;
+            margin-top: 0.25rem;
+            color: var(--primary-color);
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 0.75rem;
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #3a7bc8;
+        }
+
+        .alert {
+            padding: 0.75rem 1.25rem;
+            margin-bottom: 1rem;
+            border: 1px solid transparent;
+            border-radius: 4px;
+        }
+
+        .alert-success {
+            background-color: var(--success-color);
+            color: var(--tile-background);
+        }
+
+        .alert-error {
+            background-color: var(--error-color);
+            color: var(--tile-background);
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            text-decoration: none;
+            border-radius: 4px;
+            margin-top: 1rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .back-button:hover {
+            background-color: #3a7bc8;
+        }
+
+        .input-valid {
+            border-color: var(--success-color) !important;
+        }
+
+        .input-invalid {
+            border-color: var(--error-color) !important;
+        }
+
+        .validation-icon {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                margin: 1rem;
+                padding: 1rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            button, .back-button {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Send Emergency Alert</h1>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <form action="{{ url_for('send_emergency_alert') }}" method="post" id="alertForm">
+            <div class="form-group">
+                <label for="student_email">Student Email:</label>
+                <div style="position: relative;">
+                    <input type="email" id="student_email" name="student_email" required>
+                    <span class="validation-icon" id="emailValidationIcon"></span>
+                </div>
+                <small>Format: 12345678@dut4life.ac.za</small>
+            </div>
+            <div class="form-group">
+                <label for="alert_type">Alert Type:</label>
+                <select id="alert_type" name="alert_type" required>
+                    <option value="">Select an alert type</option>
+                    <option value="Medical">Medical Emergency</option>
+                    <option value="Security">Security Threat</option>
+                    <option value="Natural Disaster">Natural Disaster</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="send_to">Send To:</label>
+                <select id="send_to" name="send_to" required>
+                    <option value="">Select a guardian</option>
+                    <option value="Mother">Mother</option>
+                    <option value="Father">Father</option>
+                    <option value="Guardian">Guardian</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="alert_date">Date:</label>
+                <input type="text" id="alert_date" name="alert_date" readonly required>
+            </div>
+            <button type="submit">Send Alert</button>
+        </form>
+        <a href="{{ url_for('student_dashboard') }}" class="back-button">Back to Dashboard</a>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const emailInput = document.getElementById('student_email');
+            const emailValidationIcon = document.getElementById('emailValidationIcon');
+            const emailRegex = /^\d{8}@dut4life\.ac\.za$/;
+
+            emailInput.addEventListener('input', function() {
+                if (emailRegex.test(this.value)) {
+                    this.classList.remove('input-invalid');
+                    this.classList.add('input-valid');
+                    emailValidationIcon.innerHTML = '✓';
+                    emailValidationIcon.style.color = 'var(--success-color)';
+                } else {
+                    this.classList.remove('input-valid');
+                    this.classList.add('input-invalid');
+                    emailValidationIcon.innerHTML = '✗';
+                    emailValidationIcon.style.color = 'var(--error-color)';
+                }
+            });
+
+            document.getElementById('alertForm').addEventListener('submit', function(e) {
+                if (!emailRegex.test(emailInput.value)) {
+                    e.preventDefault();
+                    alert('Please enter a valid student email in the format 12345678@dut4life.ac.za');
+                }
+            });
+
+            // Set current date in the date field
+            const dateField = document.getElementById('alert_date');
+            const currentDate = new Date().toLocaleDateString('en-GB'); // Format as DD/MM/YYYY
+            dateField.value = currentDate;
+
+            // Remove alert messages after 5 seconds
+            setTimeout(function() {
+                var alerts = document.getElementsByClassName('alert');
+                for(var i = 0; i < alerts.length; i++) {
+                    alerts[i].style.display = 'none';
+                }
+            }, 5000);
+        });
+    </script>
+</body>
+</html>

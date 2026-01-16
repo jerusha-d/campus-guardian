@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Parent Profile</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+        .valid {
+            border-color: #28a745;
+        }
+        .invalid {
+            border-color: #dc3545;
+        }
+        .error-message {
+            color: #dc3545;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        .button-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 48%; /* Adjust as needed */
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #backButton {
+            background-color: #6c757d;
+        }
+        #backButton:hover {
+            background-color: #5a6268;
+        }
+        .flash-message {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        .flash-success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        .flash-error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .search-container {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        .search-container input {
+            flex-grow: 1;
+            margin-right: 10px;
+        }
+        .search-container button {
+            width: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Edit Parent Profile</h1>
+
+        <div id="flash-message" class="flash-message" style="display: none;"></div>
+
+        <form id="editProfileForm">
+            <div class="search-container">
+                <input type="email" id="email" name="email" placeholder="Enter parent email" required>
+                <button type="button" id="searchButton">Search</button>
+            </div>
+            <div class="error-message" id="email-error"></div>
+
+            <div class="form-group">
+                <label for="name">Name:</label>
+                <input type="text" id="name" name="name" required>
+                <div class="error-message" id="name-error"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="surname">Surname:</label>
+                <input type="text" id="surname" name="surname" required>
+                <div class="error-message" id="surname-error"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="id_number">ID Number:</label>
+                <input type="text" id="id_number" name="id_number" required>
+                <div class="error-message" id="id-number-error"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="contact_number">Contact Number:</label>
+                <input type="text" id="contact_number" name="contact_number" required>
+                <div class="error-message" id="contact-number-error"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="child_name">Child's Name:</label>
+                <input type="text" id="child_name" name="child_name" required>
+                <div class="error-message" id="child-name-error"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="child_email">Child's Email Address:</label>
+                <input type="email" id="child_email" name="child_email" required>
+                <div class="error-message" id="child-email-error"></div>
+            </div>
+
+            <div class="button-container">
+                <button type="button" id="backButton">Back to Dashboard</button>
+                <button type="submit" id="updateButton">Update Profile</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('editProfileForm');
+            const emailInput = document.getElementById('email');
+            const nameInput = document.getElementById('name');
+            const surnameInput = document.getElementById('surname');
+            const idNumberInput = document.getElementById('id_number');
+            const contactNumberInput = document.getElementById('contact_number');
+            const childNameInput = document.getElementById('child_name');
+            const childEmailInput = document.getElementById('child_email');
+            const searchButton = document.getElementById('searchButton');
+            const backButton = document.getElementById('backButton');
+            const updateButton = document.getElementById('updateButton');
+            const flashMessage = document.getElementById('flash-message');
+
+            const emailRegex = /@gmail\.com$/;
+            const nameRegex = /^[A-Za-z]+$/;
+            const idNumberRegex = /^\d{13}$/;
+            const contactNumberRegex = /^\d{10}$/;
+            const childEmailRegex = /^\d{8}@dut4life\.ac\.za$/;
+
+            function validateInput(input, regex, errorElement, errorMessage) {
+                const isValid = regex.test(input.value.trim());
+                input.classList.toggle('valid', isValid);
+                input.classList.toggle('invalid', !isValid);
+                errorElement.textContent = isValid ? '' : errorMessage;
+                return isValid;
+            }
+
+            function validateEmail() {
+                return validateInput(emailInput, emailRegex, document.getElementById('email-error'),
+                                     'Email must end with @gmail.com');
+            }
+
+            function validateName() {
+                return validateInput(nameInput, nameRegex, document.getElementById('name-error'),
+                                     'Name must contain only letters');
+            }
+
+            function validateSurname() {
+                return validateInput(surnameInput, nameRegex, document.getElementById('surname-error'),
+                                     'Surname must contain only letters');
+            }
+
+            function validateIdNumber() {
+                return validateInput(idNumberInput, idNumberRegex, document.getElementById('id-number-error'),
+                                     'ID Number must be 13 digits long');
+            }
+
+            function validateContactNumber() {
+                return validateInput(contactNumberInput, contactNumberRegex, document.getElementById('contact-number-error'),
+                                     'Contact Number must be 10 digits long');
+            }
+
+            function validateChildName() {
+                return validateInput(childNameInput, nameRegex, document.getElementById('child-name-error'),
+                                     'Child\'s Name must contain only letters');
+            }
+
+            function validateChildEmail() {
+                return validateInput(childEmailInput, childEmailRegex, document.getElementById('child-email-error'),
+                                     'Child\'s Email must be 8 digits followed by @dut4life.ac.za');
+            }
+
+            emailInput.addEventListener('blur', validateEmail);
+            nameInput.addEventListener('blur', validateName);
+            surnameInput.addEventListener('blur', validateSurname);
+            idNumberInput.addEventListener('blur', validateIdNumber);
+            contactNumberInput.addEventListener('blur', validateContactNumber);
+            childNameInput.addEventListener('blur', validateChildName);
+            childEmailInput.addEventListener('blur', validateChildEmail);
+
+            searchButton.addEventListener('click', function() {
+                if (validateEmail()) {
+                    fetch('/search', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: `email=${emailInput.value}`
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.found) {
+                            nameInput.value = data.name;
+                            surnameInput.value = data.surname;
+                            idNumberInput.value = data.id_number;
+                            contactNumberInput.value = data.contact_number;
+                            childNameInput.value = data.child_name;
+                            childEmailInput.value = data.child_email;
+                            flashMessage.textContent = 'User found. Fields autofilled.';
+                            flashMessage.className = 'flash-message flash-success';
+                        } else {
+                            flashMessage.textContent = 'User not found. Please fill in the details.';
+                            flashMessage.className = 'flash-message flash-error';
+                            form.reset();
+                        }
+                        flashMessage.style.display = 'block';
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        flashMessage.textContent = 'An error occurred. Please try again.';
+                        flashMessage.className = 'flash-message flash-error';
+                        flashMessage.style.display = 'block';
+                    });
+                }
+            });
+
+            backButton.addEventListener('click', function() {
+                window.location.href = '/parent_dashboard';
+            });
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                if (validateEmail() && validateName() && validateSurname() &&
+                    validateIdNumber() && validateContactNumber() &&
+                    validateChildName() && validateChildEmail()) {
+                    const formData = new FormData(form);
+                    fetch('/update', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            flashMessage.textContent = data.message;
+                            flashMessage.className = 'flash-message flash-success';
+                            form.reset();
+                        } else {
+                            flashMessage.textContent = 'Failed to update profile. Please try again.';
+                            flashMessage.className = 'flash-message flash-error';
+                        }
+                        flashMessage.style.display = 'block';
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        flashMessage.textContent = 'An error occurred. Please try again.';
+                        flashMessage.className = 'flash-message flash-error';
+                        flashMessage.style.display = 'block';
+                    });
+                } else {
+                    flashMessage.textContent = 'Please correct the errors in the form before submitting.';
+                    flashMessage.className = 'flash-message flash-error';
+                    flashMessage.style.display = 'block';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

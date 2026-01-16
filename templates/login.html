@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Guardian - Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --background-color: #2B2B2B;
+            --container-color: #1D1D1D;
+            --text-color: #FFFFFF;
+            --input-background: #2B2B2B;
+            --input-border: #4a90e2;
+            --input-focus: #4a90e2;
+            --button-hover: #4a90e2;
+            --error-color: #e74c3c;
+            --success-color: #4a90e2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-color);
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background-color: var(--background-color);
+        }
+
+        .container {
+            background-color: var(--container-color);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 400px;
+            padding: 2.5rem;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 2.25rem;
+            font-weight: 700;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-color);
+            font-size: 0.95rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--input-border);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background-color: var(--input-background);
+            color: var(--text-color);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(37, 209, 98, 0.1);
+        }
+
+        button {
+            margin-top: 1.5rem;
+            padding: 0.75rem;
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background-color: var(--button-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .radio-group {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            background-color: var(--input-background);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .radio-label {
+            flex: 1;
+            text-align: center;
+            padding: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: var(--text-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .radio-label input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .radio-label span {
+            position: relative;
+            z-index: 2;
+        }
+
+        .radio-label::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--primary-color);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .radio-label:hover::before {
+            opacity: 0.1;
+        }
+
+        .radio-label input[type="radio"]:checked + span {
+            color: var(--text-color);
+        }
+
+        .radio-label input[type="radio"]:checked::before {
+            opacity: 0.2;
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 10px;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--text-color);
+        }
+
+        .signup-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .signup-link a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .signup-link a:hover {
+            text-decoration: underline;
+        }
+
+        .flash-message {
+            text-align: center;
+            color: var(--error-color);
+            font-weight: bold;
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            background-color: rgba(231, 76, 60, 0.1);
+            border-radius: 6px;
+            border: 1px solid var(--error-color);
+        }
+
+        .flash-message.success {
+            color: var(--success-color);
+            background-color: rgba(46, 204, 113, 0.1);
+            border-color: var(--success-color);
+        }
+
+        .input-error {
+            border-color: var(--error-color) !important;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1) !important;
+        }
+
+        .input-success {
+            border-color: var(--success-color) !important;
+            box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.1) !important;
+        }
+
+        .error-message {
+            color: var(--error-color);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .success-icon {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--success-color);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 1.5rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            input, button {
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Campus Guardian Login</h1>
+
+    <div class="flash-message" style="display: none;"></div>
+
+    <form method="post" action="/login" id="login-form">
+        <div class="radio-group">
+            <label class="radio-label">
+                <input type="radio" name="user_type" value="student" checked>
+                <span>Student</span>
+            </label>
+            <label class="radio-label">
+                <input type="radio" name="user_type" value="parent">
+                <span>Parent</span>
+            </label>
+        </div>
+
+        <div id="student-fields">
+            <div class="form-group">
+                <label for="student_email">Student Email:</label>
+                <input type="email" id="student_email" name="student_email" required
+                       placeholder="e.g., 12345678@dut4life.ac.za">
+            </div>
+        </div>
+
+        <div id="parent-fields" style="display: none;">
+            <div class="form-group">
+                <label for="parent_id">ID Number:</label>
+                <input type="text" id="parent_id" name="parent_id" required placeholder="Enter your 13-digit ID number">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password:</label>
+            <div class="password-container">
+                <input type="password" id="password" name="password" required placeholder="Enter your password">
+                <span class="password-toggle" onclick="togglePasswordVisibility()">
+                        <i class="fas fa-eye"></i>
+                    </span>
+            </div>
+        </div>
+
+        <button type="submit">Login</button>
+    </form>
+    <p class="signup-link">Don't have an account? <a href="/signup">Sign Up</a></p>
+    <p class="signup-link">Don't have an account? <a href="/student_dashboard">Student</a></p>
+    <p class="signup-link">Don't have an account? <a href="/parent_dashboard">Parent</a></p>
+    <p class="signup-link">Don't have an account? <a href="/admin_dashboard">Admin</a></p>
+</div>
+
+<script>
+    const userTypeRadios = document.querySelectorAll('input[name="user_type"]');
+    const studentFields = document.getElementById('student-fields');
+    const parentFields = document.getElementById('parent-fields');
+    const passwordInput = document.getElementById('password');
+    const studentEmailInput = document.getElementById('student_email');
+    const parentIdInput = document.getElementById('parent_id');
+
+    userTypeRadios.forEach(radio => {
+        radio.addEventListener('change', updateFields);
+    });
+
+    function updateFields() {
+        const selectedUserType = document.querySelector('input[name="user_type"]:checked').value;
+        if (selectedUserType === 'student') {
+            studentFields.style.display = 'block';
+            parentFields.style.display = 'none';
+            passwordInput.pattern = '[A-Z]{2}[0-9]{8}';
+            passwordInput.placeholder = 'Enter your password';
+        } else {
+            studentFields.style.display = 'none';
+            parentFields.style.display = 'block';
+            passwordInput.pattern = '.{8,}';
+            passwordInput.placeholder = 'Enter your password';
+        }
+    }
+
+    function togglePasswordVisibility() {
+        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordInput.setAttribute('type', type);
+        document.querySelector('.password-toggle i').classList.toggle('fa-eye');
+        document.querySelector('.password-toggle i').classList.toggle('fa-eye-slash');
+    }
+
+    function validateInput(input, regex, errorMessage) {
+        const parentElement = input.parentElement;
+        const errorElement = parentElement.querySelector('.error-message') || document.createElement('div');
+        const successIcon = parentElement.querySelector('.success-icon') || document.createElement('i');
+
+        errorElement.className = 'error-message';
+        successIcon.className = 'fas fa-check success-icon';
+
+        if (regex.test(input.value)) {
+            input.classList.remove('input-error');
+            input.classList.add('input-success');
+            errorElement.textContent = '';
+            parentElement.appendChild(successIcon);
+        } else {
+            input.classList.remove('input-success');
+            input.classList.add('input-error');
+            errorElement.textContent = errorMessage;
+            parentElement.appendChild(errorElement);
+            if (successIcon.parentElement === parentElement) {
+                parentElement.removeChild(successIcon);
+            }
+        }
+    }
+
+    studentEmailInput.addEventListener('blur', function () {
+        validateInput(
+            this,
+            /^\d{8}@dut4life\.ac\.za$/,
+            'Invalid student email. Must be 8 digits followed by @dut4life.ac.za'
+        );
+    });
+
+    parentIdInput.addEventListener('blur', function () {
+        validateInput(
+            this,
+            /^\d{13}$/,
+            'ID Number must be exactly 13 digits'
+        );
+    });
+
+    // Initialize fields
+    updateFields();
+</script>
+</body>
+</html>
+
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <meta name="viewport" content="width=device-width, initial-scale=1.0">#}
+{#    <title>Campus Guardian - Login</title>#}
+{#    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">#}
+{#    <style>#}
+{#        :root {#}
+{#            --primary-color: #4a90e2;#}
+{#            --background-color: #2B2B2B;#}
+{#            --container-color: #1D1D1D;#}
+{#            --text-color: #FFFFFF;#}
+{#            --input-background: #2B2B2B;#}
+{#            --input-border: #4a90e2;#}
+{#            --input-focus: #4a90e2;#}
+{#            --button-hover: #4a90e2;#}
+{#            --error-color: #e74c3c;#}
+{#            --success-color: #4a90e2;#}
+{#        }#}
+{##}
+{#        * {#}
+{#            box-sizing: border-box;#}
+{#            margin: 0;#}
+{#            padding: 0;#}
+{#        }#}
+{##}
+{#        body {#}
+{#            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;#}
+{#            color: var(--text-color);#}
+{#            line-height: 1.6;#}
+{#            display: flex;#}
+{#            justify-content: center;#}
+{#            align-items: center;#}
+{#            min-height: 100vh;#}
+{#            padding: 20px;#}
+{#            background-color: var(--background-color);#}
+{#        }#}
+{##}
+{#        .container {#}
+{#            background-color: var(--container-color);#}
+{#            border-radius: 12px;#}
+{#            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);#}
+{#            width: 100%;#}
+{#            max-width: 400px;#}
+{#            padding: 2.5rem;#}
+{#        }#}
+{##}
+{#        h1 {#}
+{#            color: var(--primary-color);#}
+{#            text-align: center;#}
+{#            margin-bottom: 2rem;#}
+{#            font-size: 2.25rem;#}
+{#            font-weight: 700;#}
+{#        }#}
+{##}
+{#        form {#}
+{#            display: flex;#}
+{#            flex-direction: column;#}
+{#        }#}
+{##}
+{#        .form-group {#}
+{#            margin-bottom: 1.5rem;#}
+{#            position: relative;#}
+{#        }#}
+{##}
+{#        label {#}
+{#            display: block;#}
+{#            margin-bottom: 0.5rem;#}
+{#            font-weight: 600;#}
+{#            color: var(--text-color);#}
+{#            font-size: 0.95rem;#}
+{#        }#}
+{##}
+{#        input {#}
+{#            width: 100%;#}
+{#            padding: 0.75rem;#}
+{#            border: 1px solid var(--input-border);#}
+{#            border-radius: 6px;#}
+{#            font-size: 1rem;#}
+{#            transition: all 0.3s ease;#}
+{#            background-color: var(--input-background);#}
+{#            color: var(--text-color);#}
+{#        }#}
+{##}
+{#        input:focus {#}
+{#            outline: none;#}
+{#            border-color: var(--input-focus);#}
+{#            box-shadow: 0 0 0 3px rgba(37, 209, 98, 0.1);#}
+{#        }#}
+{##}
+{#        button {#}
+{#            margin-top: 1.5rem;#}
+{#            padding: 0.75rem;#}
+{#            background-color: var(--primary-color);#}
+{#            color: var(--text-color);#}
+{#            border: none;#}
+{#            border-radius: 6px;#}
+{#            font-size: 1rem;#}
+{#            font-weight: 600;#}
+{#            cursor: pointer;#}
+{#            transition: all 0.3s ease;#}
+{#        }#}
+{##}
+{#        button:hover {#}
+{#            background-color: var(--button-hover);#}
+{#            transform: translateY(-2px);#}
+{#            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);#}
+{#        }#}
+{##}
+{#        .radio-group {#}
+{#            display: flex;#}
+{#            justify-content: space-between;#}
+{#            margin-bottom: 1.5rem;#}
+{#            background-color: var(--input-background);#}
+{#            border-radius: 8px;#}
+{#            overflow: hidden;#}
+{#        }#}
+{##}
+{#        .radio-label {#}
+{#            flex: 1;#}
+{#            text-align: center;#}
+{#            padding: 0.75rem;#}
+{#            cursor: pointer;#}
+{#            transition: all 0.3s ease;#}
+{#            font-weight: 600;#}
+{#            color: var(--text-color);#}
+{#            position: relative;#}
+{#            overflow: hidden;#}
+{#        }#}
+{##}
+{#        .radio-label input[type="radio"] {#}
+{#            position: absolute;#}
+{#            opacity: 0;#}
+{#            width: 0;#}
+{#            height: 0;#}
+{#        }#}
+{##}
+{#        .radio-label span {#}
+{#            position: relative;#}
+{#            z-index: 2;#}
+{#        }#}
+{##}
+{#        .radio-label::before {#}
+{#            content: '';#}
+{#            position: absolute;#}
+{#            top: 0;#}
+{#            left: 0;#}
+{#            right: 0;#}
+{#            bottom: 0;#}
+{#            background-color: var(--primary-color);#}
+{#            opacity: 0;#}
+{#            transition: opacity 0.3s ease;#}
+{#        }#}
+{##}
+{#        .radio-label:hover::before {#}
+{#            opacity: 0.1;#}
+{#        }#}
+{##}
+{#        .radio-label input[type="radio"]:checked + span {#}
+{#            color: var(--text-color);#}
+{#        }#}
+{##}
+{#        .radio-label input[type="radio"]:checked::before {#}
+{#            opacity: 0.2;#}
+{#        }#}
+{##}
+{#        .password-container {#}
+{#            position: relative;#}
+{#        }#}
+{##}
+{#        .password-toggle {#}
+{#            position: absolute;#}
+{#            top: 50%;#}
+{#            right: 10px;#}
+{#            transform: translateY(-50%);#}
+{#            cursor: pointer;#}
+{#            color: var(--text-color);#}
+{#        }#}
+{##}
+{#        .signup-link {#}
+{#            text-align: center;#}
+{#            margin-top: 1.5rem;#}
+{#            font-size: 0.95rem;#}
+{#        }#}
+{##}
+{#        .signup-link a {#}
+{#            color: var(--primary-color);#}
+{#            text-decoration: none;#}
+{#            font-weight: 600;#}
+{#        }#}
+{##}
+{#        .signup-link a:hover {#}
+{#            text-decoration: underline;#}
+{#        }#}
+{##}
+{#        .flash-message {#}
+{#            text-align: center;#}
+{#            color: var(--error-color);#}
+{#            font-weight: bold;#}
+{#            margin-bottom: 1rem;#}
+{#            padding: 0.75rem;#}
+{#            background-color: rgba(231, 76, 60, 0.1);#}
+{#            border-radius: 6px;#}
+{#            border: 1px solid var(--error-color);#}
+{#        }#}
+{##}
+{#        .flash-message.success {#}
+{#            color: var(--success-color);#}
+{#            background-color: rgba(46, 204, 113, 0.1);#}
+{#            border-color: var(--success-color);#}
+{#        }#}
+{##}
+{#        .input-error {#}
+{#            border-color: var(--error-color) !important;#}
+{#            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1) !important;#}
+{#        }#}
+{##}
+{#        .input-success {#}
+{#            border-color: var(--success-color) !important;#}
+{#            box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.1) !important;#}
+{#        }#}
+{##}
+{#        .error-message {#}
+{#            color: var(--error-color);#}
+{#            font-size: 0.875rem;#}
+{#            margin-top: 0.25rem;#}
+{#        }#}
+{##}
+{#        .success-icon {#}
+{#            position: absolute;#}
+{#            right: 10px;#}
+{#            top: 50%;#}
+{#            transform: translateY(-50%);#}
+{#            color: var(--success-color);#}
+{#        }#}
+{##}
+{#        @media (max-width: 480px) {#}
+{#            .container {#}
+{#                padding: 1.5rem;#}
+{#            }#}
+{##}
+{#            h1 {#}
+{#                font-size: 2rem;#}
+{#            }#}
+{##}
+{#            input, button {#}
+{#                font-size: 0.95rem;#}
+{#            }#}
+{#        }#}
+{#    </style>#}
+{#</head>#}
+{#<body>#}
+{#<div class="container">#}
+{#    <h1>Campus Guardian Login</h1>#}
+{##}
+{#    {% with messages = get_flashed_messages(with_categories=true) %}#}
+{#        {% if messages %}#}
+{#            {% for category, message in messages %}#}
+{#                <div class="flash-message {{ category }}">{{ message }}</div>#}
+{#            {% endfor %}#}
+{#        {% endif %}#}
+{#    {% endwith %}#}
+{##}
+{#    <form method="post" action="{{ url_for('login') }}" id="login-form">#}
+{#        <div class="radio-group">#}
+{#            <label class="radio-label">#}
+{#                <input type="radio" name="user_type" value="student" checked>#}
+{#                <span>Student</span>#}
+{#            </label>#}
+{#            <label class="radio-label">#}
+{#                <input type="radio" name="user_type" value="parent">#}
+{#                <span>Parent</span>#}
+{#            </label>#}
+{#        </div>#}
+{##}
+{#        <div id="student-fields">#}
+{#            <div class="form-group">#}
+{#                <label for="student_email">Student Email:</label>#}
+{#                <input type="email" id="student_email" name="student_email" required#}
+{#                       placeholder="e.g., 12345678@dut4life.ac.za">#}
+{#            </div>#}
+{#        </div>#}
+{##}
+{#        <div id="parent-fields" style="display: none;">#}
+{#            <div class="form-group">#}
+{#                <label for="parent_id">ID Number:</label>#}
+{#                <input type="text" id="parent_id" name="parent_id" required placeholder="Enter your 13-digit ID number">#}
+{#            </div>#}
+{#        </div>#}
+{##}
+{#        <div class="form-group">#}
+{#            <label for="password">Password:</label>#}
+{#            <div class="password-container">#}
+{#                <input type="password" id="password" name="password" required placeholder="Enter your password">#}
+{#                <span class="password-toggle" onclick="togglePasswordVisibility()">#}
+{#                        <i class="fas fa-eye"></i>#}
+{#                    </span>#}
+{#            </div>#}
+{#        </div>#}
+{##}
+{#        <button type="submit">Login</button>#}
+{##}
+{#    </form>#}
+{#    <p class="signup-link">Don't have an account? <a href="/signup">Sign Up</a></p>#}
+{#    <p class="STUDENT-link">Don't have an account? <a href="/student_dashboard">Student</a></p>#}
+{#    <p class="PARENT-link">Don't have an account? <a href="/parent_dashboard">Parent</a></p>#}
+{#    <p class="ADMIN-link">Don't have an account? <a href="/admin_dashboard">Admin</a></p>#}
+{#</div>#}
+{##}
+{#<script>#}
+{#    const userTypeRadios = document.querySelectorAll('input[name="user_type"]');#}
+{#    const studentFields = document.getElementById('student-fields');#}
+{#    const parentFields = document.getElementById('parent-fields');#}
+{#    const passwordInput = document.getElementById('password');#}
+{#    const studentEmailInput = document.getElementById('student_email');#}
+{#    const parentIdInput = document.getElementById('parent_id');#}
+{##}
+{#    userTypeRadios.forEach(radio => {#}
+{#        radio.addEventListener('change', updateFields);#}
+{#    });#}
+{##}
+{#    function updateFields() {#}
+{#        const selectedUserType = document.querySelector('input[name="user_type"]:checked').value;#}
+{#        if (selectedUserType === 'student') {#}
+{#            studentFields.style.display = 'block';#}
+{#            parentFields.style.display = 'none';#}
+{#            passwordInput.pattern = '[A-Z]{2}[0-9]{8}';#}
+{#            passwordInput.placeholder = 'Enter your password';#}
+{#        } else {#}
+{#            studentFields.style.display = 'none';#}
+{#            parentFields.style.display = 'block';#}
+{#            passwordInput.pattern = '.{8,}';#}
+{#            passwordInput.placeholder = 'Enter your password';#}
+{#        }#}
+{#    }#}
+{##}
+{#    function togglePasswordVisibility() {#}
+{#        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';#}
+{#        passwordInput.setAttribute('type', type);#}
+{#        document.querySelector('.password-toggle i').classList.toggle('fa-eye');#}
+{#        document.querySelector('.password-toggle i').classList.toggle('fa-eye-slash');#}
+{#    }#}
+{##}
+{#    function validateInput(input, regex, errorMessage) {#}
+{#        const parentElement = input.parentElement;#}
+{#        const errorElement = parentElement.querySelector('.error-message') || document.createElement('div');#}
+{#        const successIcon = parentElement.querySelector('.success-icon') || document.createElement('i');#}
+{##}
+{#        errorElement.className = 'error-message';#}
+{#        successIcon.className = 'fas fa-check success-icon';#}
+{##}
+{#        if (regex.test(input.value)) {#}
+{#            input.classList.remove('input-error');#}
+{#            input.classList.add('input-success');#}
+{#            errorElement.textContent = '';#}
+{#            parentElement.appendChild(successIcon);#}
+{#        } else {#}
+{#            input.classList.remove('input-success');#}
+{#            input.classList.add('input-error');#}
+{#            errorElement.textContent = errorMessage;#}
+{#            parentElement.appendChild(errorElement);#}
+{#            if (successIcon.parentElement === parentElement) {#}
+{#                parentElement.removeChild(successIcon);#}
+{#            }#}
+{#        }#}
+{#    }#}
+{##}
+{#    studentEmailInput.addEventListener('blur', function () {#}
+{#        validateInput(#}
+{#            this,#}
+{#            /^\d{8}@dut4life\.ac\.za$/,#}
+{#            'Invalid student email. Must be 8 digits followed by @dut4life.ac.za'#}
+{#        );#}
+{#    });#}
+{##}
+{#    parentIdInput.addEventListener('blur', function () {#}
+{#        validateInput(#}
+{#            this,#}
+{#            /^\d{13}$/,#}
+{#            'ID Number must be exactly 13 digits'#}
+{#        );#}
+{#    });#}
+{##}
+{#    // Initialize fields#}
+{#    updateFields();#}
+{#</script>#}
+{#</body>#}
+{#</html>#}
